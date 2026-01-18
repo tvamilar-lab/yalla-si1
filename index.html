@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yalla Si Player</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div id="ad-overlay">
+  <div id="ad-box">
+    <div id="ad-close">✕</div>
+    <h2>إعلانك هنا</h2>
+    <div style="color:#9eefff;font-size:15px">
+      <script src="https://pl28503377.effectivegatecpm.com/c7/d8/2f/c7d82f7d124a1015faa3bcf6a90fd76b.js"></script>
+    </div>
+  </div>
+</div>
+
+<div id="player-frame">
+
+  <div id="logo">Yalla Si</div>
+
+  <video id="video" playsinline></video>
+
+  <div id="start-btn">
+    <span>▶</span>
+  </div>
+
+  <div id="buffering">
+    <div class="loader"></div>
+  </div>
+
+  <div id="controls">
+    <button class="ctrl-btn" id="play">▶</button>
+    <input type="range" id="progress" value="0">
+    <span id="time">00:00</span>
+    <button class="ctrl-btn" id="mute">🔊</button>
+    <button class="ctrl-btn" id="full">⛶</button>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+<script>
+const streamURL="http://117.55.202.151:8080/live/koralive1.m3u8";
+
+const video=document.getElementById("video");
+const startBtn=document.getElementById("start-btn");
+const playBtn=document.getElementById("play");
+const muteBtn=document.getElementById("mute");
+const fullBtn=document.getElementById("full");
+const progress=document.getElementById("progress");
+const timeEl=document.getElementById("time");
+const ad=document.getElementById("ad-overlay");
+const adClose=document.getElementById("ad-close");
+const buffering=document.getElementById("buffering");
+
+let hls;
+
+function init(){
+  if(Hls.isSupported()){
+    hls=new Hls();
+    hls.loadSource(streamURL);
+    hls.attachMedia(video);
+  }else{
+    video.src=streamURL;
+  }
+}
+
+adClose.onclick=()=>{
+  ad.style.display="none";
+  init();
+};
+
+startBtn.onclick=()=>{
+  video.play();
+  startBtn.style.display="none";
+  playBtn.textContent="⏸";
+};
+
+playBtn.onclick=()=>{
+  if(video.paused){
+    video.play();
+    playBtn.textContent="⏸";
+  }else{
+    video.pause();
+    playBtn.textContent="▶";
+  }
+};
+
+muteBtn.onclick=()=>{
+  video.muted=!video.muted;
+  muteBtn.textContent=video.muted?"🔇":"🔊";
+};
+
+video.ontimeupdate=()=>{
+  if(video.duration){
+    progress.value=(video.currentTime/video.duration)*100;
+    timeEl.textContent=format(video.currentTime);
+  }
+};
+
+progress.oninput=()=>{
+  if(video.duration){
+    video.currentTime=(progress.value/100)*video.duration;
+  }
+};
+
+fullBtn.onclick=()=>{
+  if(document.fullscreenElement){
+    document.exitFullscreen();
+  }else{
+    document.getElementById("player-frame").requestFullscreen();
+  }
+};
+
+video.addEventListener("waiting",()=>buffering.style.display="flex");
+video.addEventListener("playing",()=>buffering.style.display="none");
+video.addEventListener("canplay",()=>buffering.style.display="none");
+
+function format(sec){
+  const m=Math.floor(sec/60).toString().padStart(2,"0");
+  const s=Math.floor(sec%60).toString().padStart(2,"0");
+  return m+":"+s;
+}
+</script>
+
+</body>
+</html>
